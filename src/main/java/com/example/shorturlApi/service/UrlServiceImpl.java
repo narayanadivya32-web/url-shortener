@@ -11,7 +11,6 @@ public class UrlServiceImpl implements UrlService {
 
     private final UrlRepository urlRepository;
 
-    // ✅ Constructor injection so Spring injects the repository
     public UrlServiceImpl(UrlRepository urlRepository) {
         this.urlRepository = urlRepository;
     }
@@ -19,26 +18,32 @@ public class UrlServiceImpl implements UrlService {
     @Override
     @Transactional
     public String shortenUrl(String originalUrl) {
-        // 1️⃣ Save URL entity to generate ID
+
+        // 1️⃣ Create entity
         Urlentity urlEntity = new Urlentity();
         urlEntity.setOriginalurl(originalUrl);
-        urlRepository.save(urlEntity); // ID is generated here
 
-        // 2️⃣ Convert ID to Base62 short code
+        // TEMP value so DB doesn't reject NULL
+        urlEntity.setShortcode("temp");
+
+        // 2️⃣ Save to generate ID
+        urlRepository.save(urlEntity);
+
+        // 3️⃣ Generate Base62 code
         String shortCode = Base62Util.encode(urlEntity.getId());
 
-        // 3️⃣ Update entity with short code
+        // 4️⃣ Update shortCode
         urlEntity.setShortcode(shortCode);
-        urlRepository.save(urlEntity); // Save again with shortCode
+        urlRepository.save(urlEntity);
 
-        // 4️⃣ Return full short URL
-        return "http://short.url/" + shortCode;
+        // 5️⃣ Return short URL
+        return "http://localhost:8080/" + shortCode;
     }
 
     @Override
     public String getOriginalUrl(String shortCode) {
         return urlRepository.findByShortCode(shortCode)
                 .map(Urlentity::getOriginalurl)
-                .orElse(null); // Returns null if not found
+                .orElse(null);
     }
 }

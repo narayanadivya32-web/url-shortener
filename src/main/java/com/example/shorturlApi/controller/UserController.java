@@ -14,10 +14,12 @@ public class UserController {
         this.urlService = urlService;
     }
 
-    @PostMapping("/shorten")
+    @GetMapping("/shorten")
     public String shorten(@RequestParam String originalUrl) {
         return urlService.shortenUrl(originalUrl);
     }
+
+
 
     @GetMapping("/{shortCode}")
     public void redirect(@PathVariable String shortCode, HttpServletResponse response) throws IOException {
